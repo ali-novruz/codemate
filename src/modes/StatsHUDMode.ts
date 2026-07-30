@@ -54,7 +54,7 @@ export class StatsHUDMode extends BaseMode {
     this.updateStatusBar();
 
     // Extension API kullanarak komut kaydı
-    const extension = vscode.extensions.getExtension('code566');
+    const extension = vscode.extensions.getExtension('aliv029bmj.code566');
     if (extension && extension.exports && extension.exports.registerCommand) {
       const toggleCommand = extension.exports.registerCommand('code566.toggleStats', () => {
         this.toggleStatsHUD(context);

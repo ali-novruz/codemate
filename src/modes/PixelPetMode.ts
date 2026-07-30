@@ -12,6 +12,7 @@ export class PixelPetMode extends BaseMode {
   private level: number;
   private lastUpdateTime: number;
   private typingActivityCount: number;
+  private energyIntervalId: ReturnType<typeof setInterval> | undefined;
 
   /**
    * Creates a new PixelPetMode
@@ -50,7 +51,7 @@ export class PixelPetMode extends BaseMode {
     context.subscriptions.push(changeSubscription);
 
     // Start energy decay timer
-    setInterval(() => this.updateEnergy(), 60000); // Every minute
+    this.energyIntervalId = setInterval(() => this.updateEnergy(), 60000); // Every minute
 
     // Update the status bar
     this.updateStatusBar();
@@ -197,9 +198,14 @@ export class PixelPetMode extends BaseMode {
   public deactivate(): void {
     super.deactivate();
 
+    if (this.energyIntervalId) {
+      clearInterval(this.energyIntervalId);
+      this.energyIntervalId = undefined;
+    }
+
     // Save state when deactivated
-    if (vscode.extensions.getExtension('code566')) {
-      const extension = vscode.extensions.getExtension('code566');
+    if (vscode.extensions.getExtension('aliv029bmj.code566')) {
+      const extension = vscode.extensions.getExtension('aliv029bmj.code566');
       if (extension && extension.isActive) {
         this.saveState(extension.exports.getExtensionContext());
       }

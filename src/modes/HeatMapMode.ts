@@ -55,7 +55,7 @@ export class HeatMapMode extends BaseMode {
     this.statusBarItem.command = 'code566.toggleHeatMap';
 
     // Extension API kullanarak komut kaydı
-    const extension = vscode.extensions.getExtension('code566');
+    const extension = vscode.extensions.getExtension('aliv029bmj.code566');
     if (extension && extension.exports && extension.exports.registerCommand) {
       const toggleCommand = extension.exports.registerCommand('code566.toggleHeatMap', () => {
         this.toggleHeatMap();

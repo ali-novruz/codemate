@@ -119,8 +119,8 @@ export class TravelMode extends BaseMode {
     this.currentCityIndex = newCityIndex;
 
     // Save current state to extension context
-    if (vscode.extensions.getExtension('code566')) {
-      const extension = vscode.extensions.getExtension('code566');
+    if (vscode.extensions.getExtension('aliv029bmj.code566')) {
+      const extension = vscode.extensions.getExtension('aliv029bmj.code566');
       if (extension && extension.isActive) {
         const context = extension.exports.getExtensionContext();
         context.globalState.update('code566.travel.lastCity', this.currentCityIndex);
@@ -202,8 +202,8 @@ Cities visited: ${this.totalCitiesVisited}/${this.cities.length}`;
     super.deactivate();
 
     // Save state when deactivated
-    if (vscode.extensions.getExtension('code566')) {
-      const extension = vscode.extensions.getExtension('code566');
+    if (vscode.extensions.getExtension('aliv029bmj.code566')) {
+      const extension = vscode.extensions.getExtension('aliv029bmj.code566');
       if (extension && extension.isActive) {
         const context = extension.exports.getExtensionContext();
         context.globalState.update('code566.travel.lastCity', this.currentCityIndex);

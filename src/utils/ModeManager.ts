@@ -8,8 +8,6 @@ export class ModeManager {
   private modes: Map<string, IMode>;
   private activeMode: IMode | undefined;
   private context: vscode.ExtensionContext;
-  private modeCommands: Map<string, vscode.Disposable[]>;
-  private registeredCommandIds: Set<string>;
   private modeActivationLock: boolean = false;
 
   /**
@@ -19,8 +17,6 @@ export class ModeManager {
   constructor(context: vscode.ExtensionContext) {
     this.modes = new Map<string, IMode>();
     this.context = context;
-    this.modeCommands = new Map<string, vscode.Disposable[]>();
-    this.registeredCommandIds = new Set<string>();
   }
 
   /**
@@ -84,8 +80,6 @@ export class ModeManager {
         }
       });
 
-      this.registerModeCommands(modeId);
-
       console.log(`Activating mode: ${modeId}`);
       mode.activate(this.context);
       this.activeMode = mode;
@@ -107,7 +101,6 @@ export class ModeManager {
   private deactivateCurrentMode(): void {
     if (this.activeMode) {
       try {
-        this.disposeModeCommands(this.activeMode.id);
         this.activeMode.deactivate();
         const oldModeId = this.activeMode.id;
         this.activeMode = undefined;
@@ -115,71 +108,6 @@ export class ModeManager {
       } catch (error) {
         console.error(`Error during mode deactivation: ${error}`);
       }
-    }
-  }
-
-  /**
-   * Registers commands specific to a mode
-   * @param modeId The ID of the mode
-   */
-  private registerModeCommands(modeId: string): void {
-    const commands: vscode.Disposable[] = [];
-
-    switch (modeId) {
-      case 'heatmap':
-        commands.push(
-          vscode.commands.registerCommand('code566.toggleHeatMap', () => {
-          })
-        );
-        break;
-      case 'linelength':
-        commands.push(
-          vscode.commands.registerCommand('code566.configureLineLength', () => {
-          })
-        );
-        break;
-      case 'codefeature':
-        commands.push(
-          vscode.commands.registerCommand('code566.toggleCodeFeature', () => {
-          })
-        );
-        break;
-      case 'records':
-        commands.push(
-          vscode.commands.registerCommand('code566.showRecords', () => {
-          }),
-          vscode.commands.registerCommand('code566.resetRecords', () => {
-          })
-        );
-        break;
-      case 'stats':
-        commands.push(
-          vscode.commands.registerCommand('code566.toggleStats', () => {
-          })
-        );
-        break;
-    }
-
-    if (commands.length > 0) {
-      this.modeCommands.set(modeId, commands);
-
-      commands.forEach(command => {
-        this.context.subscriptions.push(command);
-      });
-    }
-  }
-
-  /**
-   * Disposes of commands specific to a mode
-   * @param modeId The ID of the mode
-   */
-  private disposeModeCommands(modeId: string): void {
-    const commands = this.modeCommands.get(modeId);
-    if (commands) {
-      commands.forEach(command => {
-        command.dispose();
-      });
-      this.modeCommands.delete(modeId);
     }
   }
 
@@ -229,8 +157,6 @@ export class ModeManager {
       }
 
       this.modes.clear();
-      this.modeCommands.clear();
-      this.registeredCommandIds.clear();
     } catch (error) {
       console.error(`Error during ModeManager disposal: ${error}`);
     } finally {

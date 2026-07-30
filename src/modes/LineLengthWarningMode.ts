@@ -121,7 +121,7 @@ export class LineLengthWarningMode extends BaseMode {
     context.subscriptions.push(this.detailStatusBar);
 
     // Extension API kullanarak komut kaydı
-    const extension = vscode.extensions.getExtension('code566');
+    const extension = vscode.extensions.getExtension('aliv029bmj.code566');
     if (extension && extension.exports && extension.exports.registerCommand) {
       const configureCommand = extension.exports.registerCommand('code566.configureLineLength', async () => {
         await this.configureSettings();
