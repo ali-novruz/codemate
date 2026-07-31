@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { BaseMode } from '../types/BaseMode';
+import { debounce } from '../utils/debounce';
 
 /**
  * StatsHUDMode shows a stats dashboard with useful real-time info
@@ -13,6 +14,7 @@ export class StatsHUDMode extends BaseMode {
   private isHUDVisible: boolean;
   private statsPanel: vscode.WebviewPanel | undefined;
   private subscriptions: vscode.Disposable[] = [];
+  private debouncedUpdateStatsHUD: () => void;
 
   /**
    * Creates a new StatsHUDMode
@@ -26,6 +28,13 @@ export class StatsHUDMode extends BaseMode {
     this.lastTypingTime = Date.now();
     this.typedCharactersBuffer = 0;
     this.isHUDVisible = false;
+
+    // Debounce the HUD update to avoid performance issues on rapid cursor movement in large files.
+    this.debouncedUpdateStatsHUD = debounce(() => {
+        if (this.isHUDVisible && this.statsPanel) {
+            this.updateStatsHUD();
+        }
+    }, 250);
 
     // Set initial status bar display
     this.updateStatusBar();
@@ -80,17 +89,15 @@ export class StatsHUDMode extends BaseMode {
 
   /**
    * Updates the stats based on cursor position
-   * @param line Current line number
-   * @param column Current column number
+   * @param _line Current line number (unused)
+   * @param _column Current column number (unused)
    */
-  public update(line: number, column: number): void {
-    // Update the status bar with cursor position info
+  public update(_line: number, _column: number): void {
+    // Update the status bar with cursor position info, which is fast.
     this.updateStatusBar();
 
-    // Update the HUD if it's visible
-    if (this.isHUDVisible && this.statsPanel) {
-      this.updateStatsHUD();
-    }
+    // Schedule the expensive HUD update. This is debounced to prevent performance issues.
+    this.debouncedUpdateStatsHUD();
   }
 
   /**
@@ -232,10 +239,10 @@ export class StatsHUDMode extends BaseMode {
     const functionCount = functionMatches ? functionMatches.length : 0;
 
     // Generate HTML content
-    this.statsPanel.webview.html = this.getHtmlContent();
+    this.statsPanel.webview.html = this.getHtmlContent(functionCount);
   }
 
-  private getHtmlContent(): string {
+  private getHtmlContent(functionCount: number): string {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
       return `<!DOCTYPE html><html><body><h1>No active editor</h1></body></html>`;
@@ -243,11 +250,6 @@ export class StatsHUDMode extends BaseMode {
 
     // Get current position
     const position = editor.selection.active;
-
-    // Count functions (simple approximation)
-    const docText = editor.document.getText();
-    const functionMatches = docText.match(/function\s+\w+\s*\(/g);
-    const functionCount = functionMatches ? functionMatches.length : 0;
 
     return `<!DOCTYPE html>
     <html lang="en">
